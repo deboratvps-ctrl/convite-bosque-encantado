@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista de Presentes — Bosque Encantado | Ana Helena &amp; Ana Heloísa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    :root {
+      --bg-page: #f7f4ee;
+      --bg-card: #ffffff;
+      --bg-soft: #eef3ec;
+      --bg-rose: #fdf2f4;
+      --primary: #2f5233;
+      --primary-dark: #1f3822;
+      --accent: #b88b4a;
+      --rose-text: #9e3b52;
+      --shopee: #ee4d2d;
+      --text-main: #232924;
+      --text-muted: #5c685e;
+      --border: #dce4d8;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #eef3ec 0%, var(--bg-page) 38%, #fdf6f7 100%);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding: 20px 14px 56px;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(35, 41, 36, 0.06);
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--bg-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 1.65rem;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+      font-size: 0.86rem;
+      color: var(--primary-dark);
+      background: var(--bg-soft);
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+    .controls {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--primary-dark);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background: #fcfdfb;
+    }
+    .btn-manage {
+      border: 1.5px solid var(--primary);
+      background: var(--bg-soft);
+      color: var(--primary-dark);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-manage.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    /* Painel Gerenciar Lista */
+    .manage-panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1.5px solid var(--primary);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 26px rgba(31, 56, 34, 0.08);
+    }
+    .manage-panel.open {
+      display: block;
+    }
+    .manage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .manage-header h2 {
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+    }
+    .manage-top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--primary-dark);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sm.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .btn-sm.danger {
+      background: var(--bg-rose);
+      color: var(--rose-text);
+      border-color: #e6c6cd;
+    }
+    .manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .manage-row {
+      background: #fafbf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 125px 1.2fr 105px 1.2fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .manage-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .manage-row input,
+    .manage-row select {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid #cbd6c7;
+      font-size: 0.84rem;
+      background: #ffffff;
+    }
+    .export-box {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .export-box.open {
+      display: block;
+    }
+    .export-box textarea {
+      width: 100%;
+      min-height: 150px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin: 8px 0;
+    }
+
+    /* Grade pública: 3 presentes por linha */
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .gifts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+    @media (max-width: 460px) {
+      .gifts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .gift-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(35, 41, 36, 0.04);
+    }
+    .gift-card.reserved {
+      background: #f5f7f5;
+      opacity: 0.8;
+    }
+    .card-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .child-tag {
+      display: inline-block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .tag-helena {
+      background: #e6f0e8;
+      color: var(--primary-dark);
+    }
+    .tag-heloisa {
+      background: var(--bg-rose);
+      color: var(--rose-text);
+    }
+    .price-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--bg-soft);
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .gift-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .gift-obs {
+      font-size: 0.81rem;
+      color: var(--primary-dark);
+      background: #f8faf6;
+      border: 1px solid #e2e9de;
+      border-radius: 8px;
+      padding: 5px 8px;
+      margin-top: 4px;
+    }
+    .reserved-by {
+      font-size: 0.79rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .shopee-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      background: #fff3f0;
+      color: var(--shopee);
+      border: 1px solid #ffd3c9;
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .btn-reserve {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-reserve.is-reserved {
+      background: #d8e2d9;
+      color: var(--primary-dark);
+    }
+    .empty-msg {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: none;
+    }
+    .footer-note {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .footer-note a {
+      color: var(--primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge">🌿 Bosque Encantado • Sugestão de Presentes</div>
+      <h1>Ana Helena (8 anos) &amp; Ana Heloísa (3 anos)</h1>
+      <p class="subtitle">Escolha um presente especial para celebrar com a gente!</p>
+      <div class="event-meta">
+        <span>📅 29/12/2026 (Terça-feira)</span>
+        <span>🕖 Às 19h00</span>
+        <span>📍 Cond. Villa Mediterrâneo — Salão de Festas Corinto, Teresina-PI</span>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="filter-row">
+        <button type="button" class="filter-btn active" data-filter="todos">Todos os presentes</button>
+        <button type="button" class="filter-btn" data-filter="Ana Helena">🦊 Ana Helena (8 anos)</button>
+        <button type="button" class="filter-btn" data-filter="Ana Heloísa">🦌 Ana Heloísa (3 anos)</button>
+      </div>
+      <div class="search-row">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Buscar presente por nome, observação ou preço..."
+          aria-label="Buscar presente"
+        />
+        <button type="button" id="toggleManageBtn" class="btn-manage">⚙️ Gerenciar Lista</button>
+      </div>
+      <div class="stats">
+        <span id="counterText">Carregando presentes...</span>
+      </div>
+    </section>
+
+    <section id="managePanel" class="manage-panel">
+      <div class="manage-header">
+        <h2>⚙️ Gerenciar Lista (Nome, Preço, Observação e Link)</h2>
+        <div class="manage-top-actions">
+          <button type="button" id="addItemBtn" class="btn-sm primary">+ Novo item</button>
+          <button type="button" id="toggleExportBtn" class="btn-sm">📋 Exportar código</button>
+          <button type="button" id="resetDefaultBtn" class="btn-sm danger">Restaurar padrão</button>
+        </div>
+      </div>
+      <div id="manageList" class="manage-list"></div>
+      <div id="exportBox" class="export-box">
+        <p style="font-size: 0.82rem; color: var(--text-muted);">
+          Copie o bloco abaixo para atualizar o <code>INITIAL_GIFTS</code> no arquivo <code>lista-presentes.html</code> do GitHub:
+        </p>
+        <textarea id="exportTextarea" readonly></textarea>
+        <button type="button" id="copyJsonBtn" class="btn-sm primary">Copiar código da lista</button>
+      </div>
+    </section>
+
+    <main>
+      <div id="giftsGrid" class="gifts-grid"></div>
+      <div id="emptyMsg" class="empty-msg">Nenhum presente encontrado com esse filtro ou busca.</div>
+    </main>
+
+    <footer class="footer-note">
+      <p>
+        Link da lista:
+        <a href="https://deboratvps-ctrl.github.io/convite-bosque-encantado/lista-presentes.html">
+          https://deboratvps-ctrl.github.io/convite-bosque-encantado/lista-presentes.html
+        </a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "bosque_encantado_presentes_v8";
+
+    // Itens removidos (videogame SUP, boneca busto para pentear, conjunto de cosméticos infantis,
+    // brinquedo máquina de bolha de sabão e Magic Jellykins) foram mantidos fora desta lista.
+    const INITIAL_GIFTS = [
+      // --- ANA HELENA (35 itens) ---
+      { id: 1, child: "Ana Helena", title: "Caneta 3D de Impressão com Filamento", price: "R$ 40,88", obs: "", shopeeUrl: "https://s.shopee.com.br/4fyM3tFPpy?share_channel_code=1", reservedBy: "" },
+      { id: 2, child: "Ana Helena", title: "Labirinto Magnético Educativo", price: "R$ 32,99", obs: "", shopeeUrl: "https://s.shopee.com.br/9V3bopzw9u?share_channel_code=1", reservedBy: "" },
+      { id: 3, child: "Ana Helena", title: "Kit Hama Beads 120 Cores DIY", price: "R$ 128,25", obs: "", shopeeUrl: "https://s.shopee.com.br/70MGqJTliS?share_channel_code=1", reservedBy: "" },
+      { id: 4, child: "Ana Helena", title: "Kit Slime Super Clear Squish Club", price: "R$ 79,87", obs: "", shopeeUrl: "https://s.shopee.com.br/3B9YHLXbxQ?share_channel_code=1", reservedBy: "" },
+      { id: 5, child: "Ana Helena", title: "Kit Blocos Magnéticos Craft", price: "R$ 21,99 - R$ 69,94", obs: "", shopeeUrl: "https://s.shopee.com.br/AAJIcFjGsq?share_channel_code=1", reservedBy: "" },
+      { id: 6, child: "Ana Helena", title: "Kit Monte Seu Squishy", price: "R$ 44,90", obs: "", shopeeUrl: "https://s.shopee.com.br/80Eo2KqJeb?share_channel_code=1", reservedBy: "" },
+      { id: 7, child: "Ana Helena", title: "Cachorrinho de Pelúcia Eletrônico com Guia", price: "R$ 138,70", obs: "Cor: Marrom", shopeeUrl: "https://s.shopee.com.br/4LLVflMIpF?share_channel_code=1", reservedBy: "" },
+      { id: 8, child: "Ana Helena", title: "Miniaturas Colecionáveis + Adesivos 3D Capivara", price: "R$ 21,99", obs: "", shopeeUrl: "https://s.shopee.com.br/80Eo2XBnax?share_channel_code=1", reservedBy: "" },
+      { id: 9, child: "Ana Helena", title: "Mini Geladeira Mini Brands + 2 Cápsulas", price: "R$ 105,45", obs: "", shopeeUrl: "https://s.shopee.com.br/9fN21cZVJB?share_channel_code=1", reservedBy: "" },
+      { id: 10, child: "Ana Helena", title: "Kit Papelaria Capivara Completo", price: "R$ 142,49", obs: "", shopeeUrl: "https://s.shopee.com.br/4B25TXY7JQ?share_channel_code=1", reservedBy: "" },
+      { id: 11, child: "Ana Helena", title: "Maleta Pet Shop Mochila Veterinária", price: "R$ 111,06", obs: "", shopeeUrl: "https://s.shopee.com.br/1Lhu6MUtc4?share_channel_code=1", reservedBy: "" },
+      { id: 12, child: "Ana Helena", title: "Bola Voadora Boomerang com LED", price: "R$ 32,99 - R$ 36,99", obs: "", shopeeUrl: "https://s.shopee.com.br/20xatbwkgd?share_channel_code=1", reservedBy: "" },
+      { id: 13, child: "Ana Helena", title: "Kit Mini Brands Cápsulas Surpresa", price: "R$ 28,90 - R$ 79,90", obs: "", shopeeUrl: "https://s.shopee.com.br/6q2qeVr0e9?share_channel_code=1", reservedBy: "" },
+      { id: 14, child: "Ana Helena", title: "Sorveteria Infantil Chapa de Sorvete de Rolo", price: "R$ 40,00 - R$ 89,99", obs: "", shopeeUrl: "https://s.shopee.com.br/8VB4dd5aaP?share_channel_code=1", reservedBy: "" },
+      { id: 15, child: "Ana Helena", title: "Hatchimals Show de Talentos Sunny", price: "R$ 59,00", obs: "", shopeeUrl: "https://s.shopee.com.br/8VB4deVRhr?share_channel_code=1", reservedBy: "" },
+      { id: 16, child: "Ana Helena", title: "Maleta Maquiagem Infantil Lavável 32 Peças", price: "R$ 79,00", obs: "", shopeeUrl: "https://s.shopee.com.br/9V3bpYGsd9?share_channel_code=1", reservedBy: "" },
+      { id: 17, child: "Ana Helena", title: "Boneca com Kombi e Acessórios 25 Peças", price: "R$ 135,76", obs: "", shopeeUrl: "https://s.shopee.com.br/6fjQSX9cVU?share_channel_code=1", reservedBy: "" },
+      { id: 18, child: "Ana Helena", title: "Casa de Boneca Infantil com Móveis e Luz", price: "R$ 89,29", obs: "", shopeeUrl: "https://s.shopee.com.br/W8n7GVToI?share_channel_code=1", reservedBy: "" },
+      { id: 19, child: "Ana Helena", title: "Mochila Escolar Infantil com Rodinhas", price: "R$ 169,96", obs: "", shopeeUrl: "https://s.shopee.com.br/5qAJTGOLDI?share_channel_code=1", reservedBy: "" },
+      { id: 20, child: "Ana Helena", title: "Bolsinha Infantil Transversal Passeio", price: "R$ 41,99", obs: "", shopeeUrl: "https://s.shopee.com.br/3VmOhBwlqn?share_channel_code=1", reservedBy: "" },
+      { id: 21, child: "Ana Helena", title: "Bolsa Rebecca Bonbon Transversal Original", price: "R$ 59,39", obs: "", shopeeUrl: "https://s.shopee.com.br/3LSyUw9OO8?share_channel_code=1", reservedBy: "" },
+      { id: 22, child: "Ana Helena", title: "Vestido Juvenil Verão Kyly", price: "R$ 95,00", obs: "", shopeeUrl: "https://s.shopee.com.br/3LSyr8GefM?share_channel_code=1", reservedBy: "" },
+      { id: 23, child: "Ana Helena", title: "Jardineira Macaquinho Short Jeans", price: "R$ 85,50", obs: "", shopeeUrl: "https://s.shopee.com.br/20xbGmfNIB?share_channel_code=1", reservedBy: "" },
+      { id: 24, child: "Ana Helena", title: "Conjunto Infantil Verão Mermaid Brilha Escuro", price: "R$ 31,90", obs: "", shopeeUrl: "https://s.shopee.com.br/4LLW3AhCPG?share_channel_code=1", reservedBy: "" },
+      { id: 25, child: "Ana Helena", title: "Vestido Infantil Menina Kyly", price: "R$ 140,14", obs: "", shopeeUrl: "https://s.shopee.com.br/7AfhQXk2YS?share_channel_code=1", reservedBy: "" },
+      { id: 26, child: "Ana Helena", title: "Vestido Infantil Kyly Coqueiros Regata", price: "R$ 76,42", obs: "", shopeeUrl: "https://s.shopee.com.br/70MHEHaayb?share_channel_code=1", reservedBy: "" },
+      { id: 27, child: "Ana Helena", title: "Macaquinho Infantil UV Praia e Piscina", price: "R$ 44,90", obs: "", shopeeUrl: "https://s.shopee.com.br/6L6aRB0MMo?share_channel_code=1", reservedBy: "" },
+      { id: 28, child: "Ana Helena", title: "Tênis Infantil Menina Jogging Pequito", price: "R$ 71,44", obs: "Tamanho: 34", shopeeUrl: "https://s.shopee.com.br/5qAJqZub34?share_channel_code=1", reservedBy: "" },
+      { id: 29, child: "Ana Helena", title: "Kit Presente Petit Attitude Girl Power Avon", price: "R$ 109,25", obs: "", shopeeUrl: "https://s.shopee.com.br/W8nV5SoML?share_channel_code=1", reservedBy: "" },
+      { id: 30, child: "Ana Helena", title: "Diário Devocional Meu Tempo com Deus + Caneta", price: "R$ 33,90", obs: "", shopeeUrl: "https://s.shopee.com.br/9V3cDhSc1y?share_channel_code=1", reservedBy: "" },
+      { id: 31, child: "Ana Helena", title: "Diário Secreto Unicórnio Pelúcia com Cadeado", price: "R$ 42,90", obs: "", shopeeUrl: "https://s.shopee.com.br/4fyMSsACOL?share_channel_code=1", reservedBy: "" },
+      { id: 32, child: "Ana Helena", title: "Patinete Elétrico Infantil Scooter 6\" Bluetooth", price: "R$ 643,08", obs: "", shopeeUrl: "https://s.shopee.com.br/9V3cENkm8R?share_channel_code=1", reservedBy: "" },
+      { id: 33, child: "Ana Helena", title: "Fone de Ouvido Gatinho Bluetooth LED", price: "R$ 58,90", obs: "", shopeeUrl: "https://s.shopee.com.br/9AQlq2WRkG?share_channel_code=1", reservedBy: "" },
+      { id: 34, child: "Ana Helena", title: "Tênis de Rodinha Infantil 2 Rodas com LED", price: "R$ 188,01", obs: "", shopeeUrl: "https://s.shopee.com.br/1154s6WG6m?share_channel_code=1", reservedBy: "" },
+      { id: 35, child: "Ana Helena", title: "Bicicleta Infantil Athor Bliss Aro 20", price: "R$ 643,91", obs: "", shopeeUrl: "https://s.shopee.com.br/5fqvGMRJ1F?share_channel_code=1", reservedBy: "" },
+
+      // --- ANA HELOÍSA (28 itens — máquina de bolhas de sabão mantida fora) ---
+      { id: 36, child: "Ana Heloísa", title: "Teclado Piano Musical + Microfone Karaokê", price: "R$ 55,00", obs: "", shopeeUrl: "https://s.shopee.com.br/5VXUhXK1bZ?share_channel_code=1", reservedBy: "" },
+      { id: 37, child: "Ana Heloísa", title: "Mesa Projetora Infantil Lousa Mágica", price: "R$ 55,00", obs: "", shopeeUrl: "https://s.shopee.com.br/50bE6eCFj8?share_channel_code=1", reservedBy: "" },
+      { id: 38, child: "Ana Heloísa", title: "Karaokê Infantil Portátil com 2 Microfones", price: "R$ 131,96", obs: "", shopeeUrl: "https://s.shopee.com.br/40igurfFHX?share_channel_code=1", reservedBy: "" },
+      { id: 39, child: "Ana Heloísa", title: "Kit Cozinha Chá e Lanche da Tarde Infantil", price: "R$ 134,52", obs: "", shopeeUrl: "https://s.shopee.com.br/1Lhvk01rDu?share_channel_code=1", reservedBy: "" },
+      { id: 40, child: "Ana Heloísa", title: "Máquina de Sorvete Sorveteria Homeplay", price: "R$ 92,15", obs: "", shopeeUrl: "https://s.shopee.com.br/1CY9b5eZN?share_channel_code=1", reservedBy: "" },
+      { id: 41, child: "Ana Heloísa", title: "Avião Judy Polly Rosa com Boneca", price: "R$ 73,90", obs: "", shopeeUrl: "https://s.shopee.com.br/7Afih3B6GL?share_channel_code=1", reservedBy: "" },
+      { id: 42, child: "Ana Heloísa", title: "Pista de Carrinho Unicórnio Encantado 129 Peças", price: "R$ 74,99", obs: "", shopeeUrl: "https://s.shopee.com.br/907MsVNgg5?share_channel_code=1", reservedBy: "" },
+      { id: 43, child: "Ana Heloísa", title: "Lousa Mágica LED 30x20cm", price: "R$ 42,91", obs: "", shopeeUrl: "https://s.shopee.com.br/7VIZ5smAGd?share_channel_code=1", reservedBy: "" },
+      { id: 44, child: "Ana Heloísa", title: "Blocos de Construção Engrenagens 165 Peças", price: "R$ 116,85", obs: "", shopeeUrl: "https://s.shopee.com.br/4VexWnVUa6?share_channel_code=1", reservedBy: "" },
+      { id: 45, child: "Ana Heloísa", title: "Boneca Bebê Reborn Silicone Mariah + Acessórios", price: "R$ 132,91", obs: "", shopeeUrl: "https://s.shopee.com.br/8AYFtdbB5J?share_channel_code=1", reservedBy: "" },
+      { id: 46, child: "Ana Heloísa", title: "Casinha Feliz Família Coelho Cozinha Modulada", price: "R$ 132,91", obs: "", shopeeUrl: "https://s.shopee.com.br/70MIVZH7RR?share_channel_code=1", reservedBy: "" },
+      { id: 47, child: "Ana Heloísa", title: "Boneca Fashion Bella com Bicicleta Dupla", price: "R$ 133,00", obs: "", shopeeUrl: "https://s.shopee.com.br/2BH2l2V232?share_channel_code=1", reservedBy: "" },
+      { id: 48, child: "Ana Heloísa", title: "Kit 3 Vestidos Infantis 3 Marias Algodão", price: "R$ 64,90", obs: "", shopeeUrl: "https://s.shopee.com.br/BVydH9rzY?share_channel_code=1", reservedBy: "" },
+      { id: 49, child: "Ana Heloísa", title: "Vestido Infantil Xadrez Gola Bordada Mundo Nina", price: "R$ 93,01", obs: "", shopeeUrl: "https://s.shopee.com.br/6L6byhFEzE?share_channel_code=1", reservedBy: "" },
+      { id: 50, child: "Ana Heloísa", title: "Vestido Verão Infantil Milon", price: "R$ 121,33", obs: "", shopeeUrl: "https://s.shopee.com.br/1CYR8bGNn?share_channel_code=1", reservedBy: "" },
+      { id: 51, child: "Ana Heloísa", title: "Vestido Infantil Milon Bordado com Pérolas", price: "R$ 125,40", obs: "", shopeeUrl: "https://s.shopee.com.br/2VttPptmBU?share_channel_code=1", reservedBy: "" },
+      { id: 52, child: "Ana Heloísa", title: "Vestido Infantil Rosa Kyly", price: "R$ 123,41", obs: "", shopeeUrl: "https://s.shopee.com.br/9KkDYRbLkb?share_channel_code=1", reservedBy: "" },
+      { id: 53, child: "Ana Heloísa", title: "Macacão Maiô Praia UV50+ com Zíper", price: "R$ 34,86", obs: "", shopeeUrl: "https://s.shopee.com.br/2VttQAyuAQ?share_channel_code=1", reservedBy: "" },
+      { id: 54, child: "Ana Heloísa", title: "Sandália Papete Infantil Laço Pérolas", price: "R$ 52,89", obs: "", shopeeUrl: "https://s.shopee.com.br/2BH34q6EhB?share_channel_code=1", reservedBy: "" },
+      { id: 55, child: "Ana Heloísa", title: "Trem Magnético Blocos 3D Cube Track USB", price: "R$ 113,43", obs: "", shopeeUrl: "https://s.shopee.com.br/2VttZYAazm?share_channel_code=1", reservedBy: "" },
+      { id: 56, child: "Ana Heloísa", title: "Kit Eletrodomésticos Infantil Geladeira e Batedeira", price: "R$ 111,07", obs: "", shopeeUrl: "https://s.shopee.com.br/2LaTNOY3uz?share_channel_code=1", reservedBy: "" },
+      { id: 57, child: "Ana Heloísa", title: "Brinquedo Snake Game Dinossauro Eletrônico", price: "R$ 123,50", obs: "", shopeeUrl: "https://s.shopee.com.br/6q2sk17uEa?share_channel_code=1", reservedBy: "" },
+      { id: 58, child: "Ana Heloísa", title: "Jogo dos Sapos Saltitantes Gira-Gira Musical", price: "R$ 59,99", obs: "", shopeeUrl: "https://s.shopee.com.br/7VIZXZJMBo?share_channel_code=1", reservedBy: "" },
+      { id: 59, child: "Ana Heloísa", title: "Pelúcia Projetora Estrelas Dream Lites", price: "R$ 85,12", obs: "", shopeeUrl: "https://s.shopee.com.br/40ihNLEENH?share_channel_code=1", reservedBy: "" },
+      { id: 60, child: "Ana Heloísa", title: "Kit Biscuit Iniciantes 10 Massas + Estecas", price: "R$ 52,07", obs: "", shopeeUrl: "https://s.shopee.com.br/1W1P2ADTgn?share_channel_code=1", reservedBy: "" },
+      { id: 61, child: "Ana Heloísa", title: "Maleta de Beleza LOL Surprise Candide", price: "R$ 174,80", obs: "", shopeeUrl: "https://s.shopee.com.br/8pnzlm4juC?share_channel_code=1", reservedBy: "" },
+      { id: 62, child: "Ana Heloísa", title: "Flauta Doce Soprano Yamaha YRS-23G + Capa", price: "R$ 78,86", obs: "", shopeeUrl: "https://s.shopee.com.br/2qWmcpl9E5?share_channel_code=1", reservedBy: "" },
+      { id: 63, child: "Ana Heloísa", title: "Mini Violão Infantil Madeira Aprendizagem", price: "R$ 72,90", obs: "", shopeeUrl: "https://s.shopee.com.br/1CbFnN6ZW?share_channel_code=1", reservedBy: "" }
+    ];
+
+    let currentFilter = "todos";
+    let searchTerm = "";
+
+    function loadGifts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_GIFTS));
+          return INITIAL_GIFTS.map((item) => ({ ...item }));
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : INITIAL_GIFTS.map((item) => ({ ...item }));
+      } catch (e) {
+        return INITIAL_GIFTS.map((item) => ({ ...item }));
+      }
+    }
+
+    function saveGifts(gifts) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gifts));
+      } catch (e) {
+        // Ignora erro de armazenamento se indisponível
+      }
+      refreshExportTextarea(gifts);
+    }
+
+    function isSafeUrl(url) {
+      return typeof url === "string" && /^https?:\/\//i.test(url.trim());
+    }
+
+    function refreshExportTextarea(gifts) {
+      const textarea = document.getElementById("exportTextarea");
+      if (textarea) {
+        textarea.value = JSON.stringify(gifts, null, 2);
+      }
+    }
+
+    function renderAll() {
+      const gifts = loadGifts();
+      renderPublicGrid(gifts);
+      renderManageList(gifts);
+      refreshExportTextarea(gifts);
+    }
+
+    function renderPublicGrid(gifts) {
+      const grid = document.getElementById("giftsGrid");
+      const emptyMsg = document.getElementById("emptyMsg");
+      const counterText = document.getElementById("counterText");
+
+      const query = searchTerm.trim().toLowerCase();
+      const filtered = gifts.filter((item) => {
+        const matchesChild = currentFilter === "todos" || item.child === currentFilter;
+        const matchesQuery =
+          !query ||
+          item.title.toLowerCase().includes(query) ||
+          (item.price || "").toLowerCase().includes(query) ||
+          (item.obs || "").toLowerCase().includes(query) ||
+          item.child.toLowerCase().includes(query);
+        return matchesChild && matchesQuery;
+      });
+
+      const reservedCount = gifts.filter((g) => Boolean(g.reservedBy)).length;
+      counterText.textContent = `${gifts.length} presentes na lista • ${reservedCount} reservado(s)`;
+
+      grid.innerHTML = "";
+      if (filtered.length === 0) {
+        emptyMsg.style.display = "block";
+        return;
+      }
+      emptyMsg.style.display = "none";
+
+      filtered.forEach((gift) => {
+        const card = document.createElement("article");
+        card.className = `gift-card${gift.reservedBy ? " reserved" : ""}`;
+
+        const tagClass = gift.child === "Ana Helena" ? "tag-helena" : "tag-heloisa";
+        const ageLabel = gift.child === "Ana Helena" ? "Ana Helena (8 anos)" : "Ana Heloísa (3 anos)";
+
+        const infoDiv = document.createElement("div");
+        infoDiv.innerHTML = `
+          <div class="card-top-meta">
+            <span class="child-tag ${tagClass}">${ageLabel}</span>
+            ${gift.price ? `<span class="price-tag">${escapeHtml(gift.price)}</span>` : ""}
+          </div>
+          <h2 class="gift-title">${escapeHtml(gift.title)}</h2>
+          ${gift.obs ? `<p class="gift-obs"><strong>Obs.:</strong> ${escapeHtml(gift.obs)}</p>` : ""}
+          ${gift.reservedBy ? `<p class="reserved-by">✓ Reservado por: ${escapeHtml(gift.reservedBy)}</p>` : ""}
+        `;
+
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "card-actions";
+
+        if (isSafeUrl(gift.shopeeUrl)) {
+          const shopeeBtn = document.createElement("a");
+          shopeeBtn.className = "shopee-link";
+          shopeeBtn.href = gift.shopeeUrl.trim();
+          shopeeBtn.target = "_blank";
+          shopeeBtn.rel = "noopener noreferrer";
+          shopeeBtn.textContent = "🛍️ Ver na Shopee";
+          actionsDiv.appendChild(shopeeBtn);
+        }
+
+        const reserveBtn = document.createElement("button");
+        reserveBtn.type = "button";
+        reserveBtn.className = `btn-reserve${gift.reservedBy ? " is-reserved" : ""}`;
+        reserveBtn.textContent = gift.reservedBy ? "Liberar reserva" : "Reservar presente";
+        reserveBtn.addEventListener("click", () => toggleReserve(gift.id));
+
+        actionsDiv.appendChild(reserveBtn);
+        card.appendChild(infoDiv);
+        card.appendChild(actionsDiv);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderManageList(gifts) {
+      const manageList = document.getElementById("manageList");
+      manageList.innerHTML = "";
+
+      gifts.forEach((gift) => {
+        const row = document.createElement("div");
+        row.className = "manage-row";
+        row.innerHTML = `
+          <select class="m-child" aria-label="Criança">
+            <option value="Ana Helena"${gift.child === "Ana Helena" ? " selected" : ""}>Ana Helena</option>
+            <option value="Ana Heloísa"${gift.child === "Ana Heloísa" ? " selected" : ""}>Ana Heloísa</option>
+          </select>
+          <input type="text" class="m-title" value="${escapeAttr(gift.title)}" placeholder="Nome do presente" />
+          <input type="text" class="m-price" value="${escapeAttr(gift.price || "")}" placeholder="R$ 0,00" />
+          <input type="text" class="m-obs" value="${escapeAttr(gift.obs || "")}" placeholder="Observação (ex.: Tam. 8, Cor rosa)" />
+          <input type="url" class="m-url" value="${escapeAttr(gift.shopeeUrl || "")}" placeholder="Link da Shopee" />
+          <button type="button" class="btn-sm danger m-del">Excluir</button>
+        `;
+
+        const updateField = () => {
+          const list = loadGifts();
+          const idx = list.findIndex((g) => g.id === gift.id);
+          if (idx === -1) return;
+          list[idx].child = row.querySelector(".m-child").value;
+          list[idx].title = row.querySelector(".m-title").value.trim() || "Presente";
+          list[idx].price = row.querySelector(".m-price").value.trim();
+          list[idx].obs = row.querySelector(".m-obs").value.trim();
+          list[idx].shopeeUrl = row.querySelector(".m-url").value.trim();
+          saveGifts(list);
+          renderPublicGrid(list);
+        };
+
+        row.querySelector(".m-child").addEventListener("change", updateField);
+        row.querySelector(".m-title").addEventListener("input", updateField);
+        row.querySelector(".m-price").addEventListener("input", updateField);
+        row.querySelector(".m-obs").addEventListener("input", updateField);
+        row.querySelector(".m-url").addEventListener("input", updateField);
+        row.querySelector(".m-del").addEventListener("click", () => {
+          const updated = loadGifts().filter((g) => g.id !== gift.id);
+          saveGifts(updated);
+          renderAll();
+        });
+
+        manageList.appendChild(row);
+      });
+    }
+
+    function toggleReserve(id) {
+      const gifts = loadGifts();
+      const idx = gifts.findIndex((g) => g.id === id);
+      if (idx === -1) return;
+
+      if (gifts[idx].reservedBy) {
+        gifts[idx].reservedBy = "";
+      } else {
+        const name = prompt("Digite seu nome para reservar este presente:");
+        if (!name || !name.trim()) return;
+        gifts[idx].reservedBy = name.trim();
+      }
+      saveGifts(gifts);
+      renderPublicGrid(gifts);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.getAttribute("data-filter");
+        renderPublicGrid(loadGifts());
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchTerm = e.target.value;
+      renderPublicGrid(loadGifts());
+    });
+
+    document.getElementById("toggleManageBtn").addEventListener("click", (e) => {
+      const panel = document.getElementById("managePanel");
+      const isOpen = panel.classList.toggle("open");
+      e.currentTarget.classList.toggle("active", isOpen);
+    });
+
+    document.getElementById("addItemBtn").addEventListener("click", () => {
+      const gifts = loadGifts();
+      const maxId = gifts.reduce((acc, item) => Math.max(acc, Number(item.id) || 0), 0);
+      const child = currentFilter === "Ana Heloísa" ? "Ana Heloísa" : "Ana Helena";
+      gifts.unshift({
+        id: maxId + 1,
+        child,
+        title: "Novo Presente",
+        price: "R$ 50,00",
+        obs: "",
+        shopeeUrl: "",
+        reservedBy: ""
+      });
+      saveGifts(gifts);
+      renderAll();
+    });
+
+    document.getElementById("toggleExportBtn").addEventListener("click", () => {
+      document.getElementById("exportBox").classList.toggle("open");
+    });
+
+    document.getElementById("copyJsonBtn").addEventListener("click", () => {
+      const textarea = document.getElementById("exportTextarea");
+      textarea.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textarea.value).catch(() => {});
+      }
+    });
+
+    document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_GIFTS));
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
