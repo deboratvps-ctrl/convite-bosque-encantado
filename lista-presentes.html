@@ -143,6 +143,8 @@
       font-size: 0.84rem;
       color: var(--text-muted);
       padding: 0 4px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* Painel Gerenciar Lista */
@@ -269,7 +271,7 @@
     }
     .gift-card.reserved {
       background: #f5f7f5;
-      opacity: 0.8;
+      opacity: 0.85;
     }
     .card-top-meta {
       display: flex;
@@ -361,6 +363,10 @@
     .btn-reserve.is-reserved {
       background: #d8e2d9;
       color: var(--primary-dark);
+      cursor: default;
+    }
+    .btn-reserve:disabled {
+      opacity: 0.85;
     }
     @media (max-width: 600px) {
       .gifts-grid {
@@ -444,6 +450,7 @@
       </div>
       <div class="stats">
         <span id="counterText">Carregando presentes...</span>
+        <span id="syncStatusText">Sincronizando com a planilha...</span>
       </div>
     </section>
 
@@ -482,7 +489,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "bosque_encantado_presentes_v9";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7cNoIVh-M9S7ycLgb0MZhPoLtaiO4-u0TO1GIdoDsXycJ0g0D-RcBIdvkN4WT2gQqAQ/exec";
+    const STORAGE_KEY = "bosque_encantado_presentes_v10";
 
     const INITIAL_GIFTS = [
       // --- ANA HELENA (35 itens) ---
@@ -555,6 +563,7 @@
 
     let currentFilter = "todos";
     let searchTerm = "";
+    let isSubmitting = false;
 
     function loadGifts() {
       try {
@@ -577,6 +586,41 @@
         // Ignora erro de armazenamento se indisponível
       }
       refreshExportTextarea(gifts);
+    }
+
+    function setSyncStatus(text) {
+      const el = document.getElementById("syncStatusText");
+      if (el) el.textContent = text;
+    }
+
+    async function fetchReservationsFromSheet() {
+      setSyncStatus("Atualizando reservas...");
+      try {
+        const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Falha ao consultar planilha");
+        const reservas = await res.json();
+
+        const gifts = loadGifts();
+        let changed = false;
+
+        gifts.forEach((item) => {
+          const sheetGuest = reservas && Object.prototype.hasOwnProperty.call(reservas, String(item.id))
+            ? String(reservas[String(item.id)] || "").trim()
+            : "";
+          if ((item.reservedBy || "") !== sheetGuest) {
+            item.reservedBy = sheetGuest;
+            changed = true;
+          }
+        });
+
+        if (changed) {
+          saveGifts(gifts);
+        }
+        renderPublicGrid(gifts);
+        setSyncStatus("Lista sincronizada com a planilha");
+      } catch (err) {
+        setSyncStatus("Modo offline/cache (sem conexão com a planilha)");
+      }
     }
 
     function isSafeUrl(url) {
@@ -610,7 +654,8 @@
           item.title.toLowerCase().includes(query) ||
           (item.price || "").toLowerCase().includes(query) ||
           (item.obs || "").toLowerCase().includes(query) ||
-          item.child.toLowerCase().includes(query);
+          item.child.toLowerCase().includes(query) ||
+          (item.reservedBy || "").toLowerCase().includes(query);
         return matchesChild && matchesQuery;
       });
 
@@ -639,7 +684,7 @@
           </div>
           <h2 class="gift-title">${escapeHtml(gift.title)}</h2>
           ${gift.obs ? `<p class="gift-obs"><strong>Obs.:</strong> ${escapeHtml(gift.obs)}</p>` : ""}
-          ${gift.reservedBy ? `<p class="reserved-by">✓ Reservado: ${escapeHtml(gift.reservedBy)}</p>` : ""}
+          ${gift.reservedBy ? `<p class="reserved-by">✓ Reservado por: ${escapeHtml(gift.reservedBy)}</p>` : ""}
         `;
 
         const actionsDiv = document.createElement("div");
@@ -658,14 +703,81 @@
         const reserveBtn = document.createElement("button");
         reserveBtn.type = "button";
         reserveBtn.className = `btn-reserve${gift.reservedBy ? " is-reserved" : ""}`;
-        reserveBtn.textContent = gift.reservedBy ? "Liberar" : "Reservar";
-        reserveBtn.addEventListener("click", () => toggleReserve(gift.id));
+        if (gift.reservedBy) {
+          reserveBtn.textContent = "Já reservado";
+          reserveBtn.disabled = true;
+        } else {
+          reserveBtn.textContent = isSubmitting ? "Salvando..." : "Reservar";
+          reserveBtn.disabled = isSubmitting;
+          reserveBtn.addEventListener("click", () => reserveGift(gift.id));
+        }
 
         actionsDiv.appendChild(reserveBtn);
         card.appendChild(infoDiv);
         card.appendChild(actionsDiv);
         grid.appendChild(card);
       });
+    }
+
+    async function reserveGift(id) {
+      if (isSubmitting) return;
+
+      const gifts = loadGifts();
+      const target = gifts.find((g) => g.id === id);
+      if (!target) return;
+
+      if (target.reservedBy) {
+        alert(`Este presente já foi reservado por ${target.reservedBy}.`);
+        return;
+      }
+
+      const name = prompt(`Digite seu nome para reservar "${target.title}":`);
+      if (!name || !name.trim()) return;
+
+      const guestName = name.trim();
+      isSubmitting = true;
+      setSyncStatus("Registrando reserva na planilha...");
+      renderPublicGrid(loadGifts());
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            id: target.id,
+            presente: `${target.child} — ${target.title}`,
+            convidado: guestName
+          })
+        });
+
+        const result = await res.json();
+
+        if (result && result.alreadyReserved) {
+          alert("Ops! Outra pessoa acabou de reservar este presente. Atualizando a lista...");
+          await fetchReservationsFromSheet();
+          return;
+        }
+
+        if (!result || !result.ok) {
+          throw new Error(result && result.error ? result.error : "Erro ao salvar");
+        }
+
+        const updatedGifts = loadGifts();
+        const idx = updatedGifts.findIndex((g) => g.id === id);
+        if (idx !== -1) {
+          updatedGifts[idx].reservedBy = guestName;
+          saveGifts(updatedGifts);
+          renderPublicGrid(updatedGifts);
+        }
+        setSyncStatus("Reserva salva na planilha!");
+        alert(`Presente reservado com sucesso para ${guestName}!`);
+      } catch (err) {
+        setSyncStatus("Erro ao salvar na planilha. Tente novamente.");
+        alert("Não foi possível registrar a reserva agora. Verifique sua internet e tente novamente.");
+      } finally {
+        isSubmitting = false;
+        renderPublicGrid(loadGifts());
+      }
     }
 
     function renderManageList(gifts) {
@@ -713,22 +825,6 @@
 
         manageList.appendChild(row);
       });
-    }
-
-    function toggleReserve(id) {
-      const gifts = loadGifts();
-      const idx = gifts.findIndex((g) => g.id === id);
-      if (idx === -1) return;
-
-      if (gifts[idx].reservedBy) {
-        gifts[idx].reservedBy = "";
-      } else {
-        const name = prompt("Digite seu nome para reservar este presente:");
-        if (!name || !name.trim()) return;
-        gifts[idx].reservedBy = name.trim();
-      }
-      saveGifts(gifts);
-      renderPublicGrid(gifts);
     }
 
     function escapeHtml(str) {
@@ -799,9 +895,11 @@
     document.getElementById("resetDefaultBtn").addEventListener("click", () => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_GIFTS));
       renderAll();
+      fetchReservationsFromSheet();
     });
 
     renderAll();
+    fetchReservationsFromSheet();
   </script>
 </body>
 </html>
